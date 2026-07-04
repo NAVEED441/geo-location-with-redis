@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "Device Location Tracker",
+    "description": "Real-Time Device Location Tracker (Node.js + Redis Geo).\n\nSet the `baseUrl` collection variable (default http://localhost:3000).\n\nEndpoints:\n- POST /location/:device_id — store a device location\n- GET /nearby — find devices within a radius\n- GET /health — Redis connectivity check",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "deviceId",
+      "value": "sensor-a",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Checks Redis connectivity (PING). Returns 200 { \"redis\": \"connected\" } or 503."
+      },
+      "response": []
+    },
+    {
+      "name": "Add Location - sensor-a",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"latitude\": 40.7128,\n  \"longitude\": -74.0060\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/location/sensor-a",
+          "host": ["{{baseUrl}}"],
+          "path": ["location", "sensor-a"]
+        },
+        "description": "Stores the device's location in the Redis geo set. Returns 200 { \"status\": \"ok\" }."
+      },
+      "response": []
+    },
+    {
+      "name": "Add Location - camera-3",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"latitude\": 40.7135,\n  \"longitude\": -74.0055\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/location/camera-3",
+          "host": ["{{baseUrl}}"],
+          "path": ["location", "camera-3"]
+        },
+        "description": "Second device, ~89 m from sensor-a, for testing /nearby."
+      },
+      "response": []
+    },
+    {
+      "name": "Add Location - {{deviceId}} (variable)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"latitude\": 40.7128,\n  \"longitude\": -74.0060\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/location/{{deviceId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["location", "{{deviceId}}"]
+        },
+        "description": "Uses the {{deviceId}} collection variable so you can change the device id in one place."
+      },
+      "response": []
+    },
+    {
+      "name": "Add Location - Invalid (latitude out of range)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"latitude\": 200,\n  \"longitude\": 10\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/location/bad-device",
+          "host": ["{{baseUrl}}"],
+          "path": ["location", "bad-device"]
+        },
+        "description": "Expects 400 Bad Request: latitude must be between -90 and 90."
+      },
+      "response": []
+    },
+    {
+      "name": "Nearby - radius 500m",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/nearby?latitude=40.7128&longitude=-74.0060&radius=500",
+          "host": ["{{baseUrl}}"],
+          "path": ["nearby"],
+          "query": [
+            { "key": "latitude", "value": "40.7128" },
+            { "key": "longitude", "value": "-74.0060" },
+            { "key": "radius", "value": "500" }
+          ]
+        },
+        "description": "Returns devices within 500 m, nearest first, each with device_id and distance_meters."
+      },
+      "response": []
+    },
+    {
+      "name": "Nearby - default radius (1000m)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/nearby?latitude=40.7128&longitude=-74.0060",
+          "host": ["{{baseUrl}}"],
+          "path": ["nearby"],
+          "query": [
+            { "key": "latitude", "value": "40.7128" },
+            { "key": "longitude", "value": "-74.0060" }
+          ]
+        },
+        "description": "radius omitted -> defaults to 1000 metres."
+      },
+      "response": []
+    },
+    {
+      "name": "Nearby - Invalid (missing params)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/nearby",
+          "host": ["{{baseUrl}}"],
+          "path": ["nearby"]
+        },
+        "description": "Expects 400 Bad Request: latitude and longitude are required."
+      },
+      "response": []
+    }
+  ]
+}

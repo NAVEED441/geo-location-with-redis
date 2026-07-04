@@ -1,0 +1,12 @@
+node_modules
+.env
+npm-debug.log
+
+# Local tooling / editor data
+.claude/
+.vscode/
+.idea/
+.DS_Store
+
+# Assignment brief (not part of the solution)
+Task.pdf
